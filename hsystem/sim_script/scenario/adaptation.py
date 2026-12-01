@@ -236,6 +236,18 @@ def build_simulation(
     red_uavs, reds = create_red_force(
         engine, ships_xy, uav_swarm_xy, uav_speed, RED_FORCE_CONFIG
     )
+    # E36 init adapter (behavior-neutral, env-gated): 1:1 UAV->USV home assignment so recon UAVs can RTB.
+    # Only active when HSYSTEM_UAV_HOME_ASSIGN=1 (E36); W2/E34 (0 UAVs or unset) are unaffected.
+    if os.environ.get("HSYSTEM_UAV_HOME_ASSIGN") == "1" and red_uavs:
+        red_usvs = [u for u in reds if type(u).__name__ == "Ship"]
+        for _i, _uav in enumerate(red_uavs):
+            _ship = red_usvs[_i % len(red_usvs)]
+            _uav.home_unit = _ship
+            _uav.ship_home = _ship.name
+            try:
+                _uav.motor.set_ref_unit(_ship)
+            except Exception:
+                pass
     blue_pairs, blues = create_blue_force(
         engine, blue_waypoints, route_keys, BLUE_FORCE_CONFIG
     )

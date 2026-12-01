@@ -116,4 +116,14 @@ def red_formation(mode="diamond"):
     _m = _re.fullmatch(r"horizontal_(\d+)", mode or "")
     if _m:
         return red_formation_horizontal_n(int(_m.group(1)))
+    _mx = _re.fullmatch(r"mixed_(\d+)_(\d+)", mode or "")
+    if _mx:
+        n, mv = int(_mx.group(1)), int(_mx.group(2))
+        if mv > n:
+            raise ValueError(f"mixed: UAV({mv}) > USV({n}) violates 1-UAV-per-USV hangar capacity")
+        spacing = min(20_000 if n <= 20 else 18_000, 540_000 // max(1, n - 1))
+        start_y = (n - 1) * spacing / 2
+        ships = {f"white_usv{i + 1}": [60_000, start_y - i * spacing] for i in range(n)}
+        uavs = {f"white_uav{i + 1}": [90_000, start_y - i * spacing] for i in range(mv)}
+        return ships, uavs
     raise ValueError(f"未知红方编队模式: {mode}")
