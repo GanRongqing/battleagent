@@ -109,6 +109,9 @@ elif agent == "splitscreen":
 elif agent == "c31":
     from agent_hybrid_c31 import C31AgentMain
     C31AgentMain(use_uavs=True).run()
+elif agent == "c32":
+    from agent_hybrid_breakthrough_guard import BreakthroughGuardAgentMain
+    BreakthroughGuardAgentMain(use_uavs=True).run()
 elif agent == "dbg":
     from agent_hybrid_obs_dbg import ObsDbgAgentMain
     ObsDbgAgentMain(use_uavs=True).run()

@@ -242,12 +242,17 @@ def build_simulation(
         red_usvs = [u for u in reds if type(u).__name__ == "Ship"]
         for _i, _uav in enumerate(red_uavs):
             _ship = red_usvs[_i % len(red_usvs)]
-            _uav.home_unit = _ship
-            _uav.ship_home = _ship.name
-            try:
-                _uav.motor.set_ref_unit(_ship)
-            except Exception:
-                pass
+            if os.environ.get("HSYSTEM_UAV_CARRIER") == "1":
+                # E37_CARRIER: standard ship-borne flow (UAV starts in hangar, agent launches it)
+                engine.put_uav_in_ship(_uav.name, _ship.name)
+            else:
+                # E36_AIRBORNE: pre-deployed airborne (same as W2 pattern)
+                _uav.home_unit = _ship
+                _uav.ship_home = _ship.name
+                try:
+                    _uav.motor.set_ref_unit(_ship)
+                except Exception:
+                    pass
     blue_pairs, blues = create_blue_force(
         engine, blue_waypoints, route_keys, BLUE_FORCE_CONFIG
     )
