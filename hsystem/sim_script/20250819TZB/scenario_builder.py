@@ -245,6 +245,18 @@ def build_scenario(white_usv_count=15, white_uav_count=15,
 
     reds = white_usvs + white_uavs  # 所有红方单位
 
+    # E39 deployment adapter (behavior-neutral, env-gated): 1:1 UAV->USV home assignment (E36 airborne style).
+    import os as _os
+    if _os.environ.get("HSYSTEM_UAV_HOME_ASSIGN") == "1" and white_uavs:
+        for _i, _uav in enumerate(white_uavs):
+            _ship = white_usvs[_i % len(white_usvs)]
+            _uav.home_unit = _ship
+            _uav.ship_home = _ship.name
+            try:
+                _uav.motor.set_ref_unit(_ship)
+            except Exception:
+                pass
+
     # 星型网络(以white_usv1为中心)
     all_white_names = [f'white_usv{i}' for i in range(1, white_usv_count + 1)] \
         + [f'white_uav{i}' for i in range(1, white_uav_count + 1)]
